@@ -1,0 +1,26 @@
+# docs/architecture.md §5. "down -v" deletes the history in dreet-data.
+services:
+  dreet:
+    build: .
+    image: dreet-dojo
+    ports:
+      - "127.0.0.1:8787:8787"
+    user: "10001"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 128
+    cpus: 2.0
+    volumes:
+      - dreet-data:/data
+      - dreet-gocache:/var/cache/go-build
+      - ./decks:/app/decks:ro
+    tmpfs:
+      - /work:size=128m,mode=1777
+      - /tmp:exec,size=128m,mode=1777
+
+volumes:
+  dreet-data:
+  dreet-gocache:
