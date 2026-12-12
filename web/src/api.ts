@@ -57,8 +57,10 @@ async function request<T>(path: string, body?: object): Promise<T | null> {
     body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
   );
   if (res.status === 204) return null;
-  const data = await res.json();
-  if (!res.ok) throw new ApiError(data.error.code, data.error.message);
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data === null) {
+    throw new ApiError(data?.error?.code ?? "internal", data?.error?.message ?? `HTTP ${res.status}`);
+  }
   return data as T;
 }
 

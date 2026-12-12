@@ -112,6 +112,18 @@ func wire(opts serveOptions) (sandbox.Manager, runner.Registry, srs.Store, error
 	return box, runners, store, err
 }
 
+// routes puts the API under /api/ and the embedded UI everywhere else.
+func routes(svc session.Service, langs []string) (http.Handler, error) {
+	ui, err := web.Handler()
+	if err != nil {
+		return nil, err
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/api/", api.New(svc, langs))
+	mux.Handle("/", ui)
+	return mux, nil
+}
+
 func serve(ctx context.Context, opts serveOptions) (err error) {
 	box, runners, store, err := wire(opts)
 	if err != nil {
@@ -128,14 +140,11 @@ func serve(ctx context.Context, opts serveOptions) (err error) {
 	}
 	defer func() { err = errors.Join(err, svc.Close()) }()
 
-	ui, err := web.Handler()
+	handler, err := routes(svc, runners.Langs())
 	if err != nil {
 		return err
 	}
-	mux := http.NewServeMux()
-	mux.Handle("/api/", api.New(svc, runners.Langs()))
-	mux.Handle("/", ui)
-	srv := &http.Server{Addr: opts.addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Addr: opts.addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
 	slog.Info("listening", "addr", opts.addr, "mock", opts.mock)
