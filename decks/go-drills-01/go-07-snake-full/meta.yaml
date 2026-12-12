@@ -1,0 +1,11 @@
+id: go-07
+lang: go
+title: "Змійка (3/3): з порожнього файлу"
+format: progressive
+prereq: go-06
+order: 7
+target_sec: 900
+tags: [state, maps, testing]
+hints:
+  - "Їжу обирайте з переліку вільних клітинок по рядках: free[rnd(len(free))]"
+  - "Turn ігнорує протилежний напрямок лише коли довжина більша за 1"

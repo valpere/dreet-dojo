@@ -1,0 +1,10 @@
+id: go-10
+lang: go
+title: "Тікер із зупинкою по context"
+format: cloze
+order: 10
+target_sec: 180
+tags: [concurrency, time, context]
+hints:
+  - "Звільніть ресурси тікера через defer ticker.Stop()"
+  - "for + select на ctx.Done() і ticker.C"

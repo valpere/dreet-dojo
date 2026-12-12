@@ -1,0 +1,10 @@
+id: go-12
+lang: go
+title: "Token Bucket без горутин"
+format: spec
+order: 12
+target_sec: 480
+tags: [time, concurrency, rate-limit]
+hints:
+  - "Ліниве поповнення: tokens = min(burst, tokens + elapsed.Seconds()*rate)"
+  - "Тримайте токени у float64, щоб не губити частки; увесь Allow під mutex"

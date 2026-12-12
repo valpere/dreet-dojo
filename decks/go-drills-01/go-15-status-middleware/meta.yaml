@@ -1,0 +1,10 @@
+id: go-15
+lang: go
+title: "HTTP-middleware для статусу"
+format: skeleton
+order: 15
+target_sec: 420
+tags: [http, interfaces, embedding]
+hints:
+  - "Структура з вбудованим http.ResponseWriter; перевизначте WriteHeader і Write"
+  - "Запам'ятовуйте лише перший статус; 0 після обробника означає 200"

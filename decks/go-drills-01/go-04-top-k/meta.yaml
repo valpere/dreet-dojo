@@ -1,0 +1,10 @@
+id: go-04
+lang: go
+title: "Топ-K слів зі стабільним порядком"
+format: spec
+order: 4
+target_sec: 300
+tags: [maps, strings, sorting]
+hints:
+  - "strings.Fields розбиває за будь-якими пробільними символами"
+  - "slices.SortFunc і cmp.Or: спершу частота за спаданням, далі слово"

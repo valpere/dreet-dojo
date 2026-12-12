@@ -1,0 +1,10 @@
+id: go-02
+lang: go
+title: "Прихований аліасинг при append"
+format: bugfix
+order: 2
+target_sec: 240
+tags: [slices, memory]
+hints:
+  - "append пише в спільний масив, доки вистачає cap"
+  - "Full slice expression s[low:high:max] обмежує cap"

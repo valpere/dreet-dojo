@@ -1,0 +1,10 @@
+id: go-01
+lang: go
+title: "Фільтрація слайсу in-place"
+format: cloze
+order: 1
+target_sec: 180
+tags: [slices, memory, generics]
+hints:
+  - "s[:0] дає порожній слайс на тому самому масиві"
+  - "Вбудована clear зануляє хвіст, щоб GC міг забрати те, на що він посилається"

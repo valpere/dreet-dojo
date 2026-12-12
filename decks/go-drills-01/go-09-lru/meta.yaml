@@ -1,0 +1,10 @@
+id: go-09
+lang: go
+title: "Мінімальний LRU-кеш"
+format: progressive
+order: 9
+target_sec: 720
+tags: [maps, data-structures, list]
+hints:
+  - "container/list: MoveToFront, PushFront, Back, Remove"
+  - "У елементі списку тримайте і ключ, інакше не видалити з map при витісненні"
