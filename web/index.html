@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>DreetDojo</title>
+  </head>
+  <body>
+    <header>
+      <strong>DreetDojo</strong>
+      <span id="title"></span>
+      <span id="timer"></span>
+      <nav>
+        <button id="run" disabled>Перевірити <kbd>Ctrl+S</kbd></button>
+        <button id="hint" disabled>Підказка <span id="hint-count"></span> <kbd>Alt+H</kbd></button>
+        <button id="diff" disabled>Diff <kbd>Alt+D</kbd></button>
+        <button id="giveup" disabled>Здатися</button>
+        <button id="next" disabled>Далі <kbd>Alt+N</kbd></button>
+        <button id="stats">Статистика</button>
+      </nav>
+    </header>
+    <main id="workspace">
+      <aside>
+        <div id="prompt"></div>
+        <ol id="hints"></ol>
+      </aside>
+      <section id="code">
+        <div id="editor"></div>
+        <div id="merge" hidden></div>
+      </section>
+      <footer>
+        <div id="status" role="status"></div>
+        <pre id="output"></pre>
+      </footer>
+    </main>
+    <main id="empty" hidden>
+      <p>На сьогодні черга порожня.</p>
+      <button id="ahead">Practice Ahead</button>
+    </main>
+    <dialog id="stats-dialog">
+      <form method="dialog">
+        <dl id="stats-list"></dl>
+        <button>Закрити</button>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

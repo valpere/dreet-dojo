@@ -20,8 +20,8 @@ Markup rule: a bracketed `[REQ-…]` tag defines a requirement and needs a `-> [
 tag. Anywhere else, refer to a requirement without brackets (REQ-FR-07). tumanomir counts every bracketed tag as a
 new definition.
 
-Status: Go skeleton (`deck`, `session`, `api`, `mock`, CLI) and one card. `runner`, `srs`, `sandbox` are stubs, so
-only `serve --mock` runs and `validate` exits 2. No frontend or Docker yet.
+Status: Go skeleton (`deck`, `session`, `api`, `mock`, CLI), the web UI and one card. `runner`, `srs`, `sandbox` are stubs, so
+only `serve --mock` runs and `validate` exits 2. No Docker yet.
 
 ## What it is
 
@@ -102,13 +102,13 @@ Keep business logic out of `api`, because a stdio JSON-RPC transport is planned 
 ## Verification (before reporting done)
 
 `make check` is the pre-merge gate (also what `/fix-review` runs): `tumanomir check docs/`, `gofmt`, `go vet` and
-`go test -race` on `./cmd` and `./internal`. Add frontend checks as that code lands. Commands:
+`go test -race` on `./cmd` and `./internal`, plus `node --test` and the `tsc` + Vite build of `web/` (needs Node 22.18+). Commands:
 
 ```bash
 make check                                         # pre-merge gate
 go vet ./... && go test -race ./...
 go test -race -run TestName ./internal/<pkg>/      # single test
-npm --prefix web run build && go build ./cmd/dreet # frontend must embed cleanly
+make web && go build ./cmd/dreet                  # frontend must embed cleanly
 dreet validate --decks ./decks                     # required after any deck/card change
 tumanomir check docs/                              # required after any docs/ change: K_drift must stay [ok]
 docker compose up --build                          # after Dockerfile/compose changes; check GET /api/health
