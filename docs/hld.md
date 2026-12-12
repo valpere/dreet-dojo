@@ -117,6 +117,8 @@ type Loader interface {
 }
 ```
 
+Якщо не вдалося прочитати сам каталог колод, `LoadAll` повертає `ErrRootUnreadable` і зберігає попередній індекс: інакше `SyncCards` з порожнім набором деактивував би всі картки.
+
 Реалізація безпечна для конкурентного виклику.
 
 ### 3.2 `internal/sandbox`
@@ -409,6 +411,7 @@ var (
 - Доменні помилки мапляться на HTTP **по ендпоінту** (таблиця в §5). Однакова помилка може давати різні коди залежно від ендпоінту, наприклад `ErrNoAttempt`: 204 для `current` і 404 для `diff`.
 - Усе тіло запиту, разом з JSON-екрануванням і іншими полями, обмежено `http.MaxBytesReader` до 262144 байт. Перевищення, некоректний JSON або відсутнє обов'язкове поле (зокрема `card_id` у query `diff`) дають 400 `bad_request`.
 - `internal/api` викликає лише `session.Service`. Імпортувати `srs` і `runner` дозволено тільки заради типів-значень (`srs.Stats`, `runner.Result`, `runner.Diagnostic`) і sentinel-помилок (`srs.ErrNoCardsDue`) для серіалізації й мапінгу кодів.
+- Захист від чужих вебсторінок (API виконує код): заголовок `Host` мусить бути `127.0.0.1`, `localhost` або `::1` (проти DNS rebinding), а кожен `POST` — мати `Content-Type: application/json`, щоб крос-доменний запит вимагав preflight, якого сервер не дозволяє. Порушення дає 400 `bad_request`.
 - `internal/web`: шлях поза `/api/` віддає файл з `embed.FS`. Якщо файлу немає, віддається `index.html` (SPA fallback). Для `assets/*` з хешем у назві ставиться `Cache-Control: immutable`.
 
 ### 3.7 `web/` — стерильний редактор
@@ -425,6 +428,16 @@ var (
 - Хоткеї `Ctrl+S`, `Alt+H`, `Alt+D` і `Alt+N` перехоплюються з `preventDefault`.
 - Таймер рахується від `started_at`, який повертає сервер.
 - На старті UI викликає `GET /api/session/current`. Якщо відповідь 204, наступну картку бере `POST /api/session/next`. Завершену спробу (`finished: true`) UI показує з оцінкою й доступним `Alt+D` і бере наступну картку лише за `Alt+N`.
+
+### 3.8 Конструктори базових пакетів
+
+```go
+func runner.NewDefaultRegistry() (runner.Registry, error)
+func sandbox.New(root string) (sandbox.Manager, error) // очищає залишки під root
+func srs.Open(path string) (srs.Store, error)          // шлях до dreet.db
+```
+
+Доки пакети не реалізовані, конструктори повертають `ErrNotImplemented`, і працює лише `serve --mock`.
 
 ## 4. Основні потоки
 
