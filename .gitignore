@@ -9,7 +9,8 @@
 # Build output
 /dreet
 /web/dist/
-/internal/web/dist/
+/internal/web/dist/*
+!/internal/web/dist/.gitkeep
 /web/node_modules/
 
 # Local scratch

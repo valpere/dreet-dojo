@@ -412,7 +412,7 @@ var (
 - Усе тіло запиту, разом з JSON-екрануванням і іншими полями, обмежено `http.MaxBytesReader` до 262144 байт. Перевищення, некоректний JSON або відсутнє обов'язкове поле (зокрема `card_id` у query `diff`) дають 400 `bad_request`.
 - `internal/api` викликає лише `session.Service`. Імпортувати `srs` і `runner` дозволено тільки заради типів-значень (`srs.Stats`, `runner.Result`, `runner.Diagnostic`) і sentinel-помилок (`srs.ErrNoCardsDue`) для серіалізації й мапінгу кодів.
 - Захист від чужих вебсторінок (API виконує код): заголовок `Host` мусить бути `127.0.0.1`, `localhost` або `::1` (проти DNS rebinding), а кожен `POST` — мати `Content-Type: application/json`, щоб крос-доменний запит вимагав preflight, якого сервер не дозволяє. Порушення дає 400 `bad_request`.
-- `internal/web`: шлях поза `/api/` віддає файл з `embed.FS`. Якщо файлу немає, віддається `index.html` (SPA fallback). Для `assets/*` з хешем у назві ставиться `Cache-Control: immutable`.
+- `internal/web`: шлях поза `/api/` віддає файл з `embed.FS`. Якщо файлу немає, віддається `index.html` (SPA fallback). Для `assets/*` з хешем у назві ставиться `Cache-Control: immutable`. Відсутній файл під `assets/` дає 404. Кожна відповідь має `Content-Security-Policy` з `frame-ancestors 'none'`; `img-src data:` потрібен для маркерів `@codemirror/lint`. Фронтенд збирає `make web` (`web/dist` копіюється в `internal/web/dist`, де відстежується лише `.gitkeep`); бінарник без нього відповідає на `/` кодом 503.
 
 ### 3.7 `web/` — стерильний редактор
 
@@ -422,10 +422,10 @@ var (
   - знизу вивід тестів і діагностики;
   - `Alt+D` замінює редактор на `MergeView` (`@codemirror/merge`).
 - **Набір розширень CodeMirror** — лише явний список:
-  - дозволено: `lineNumbers`, `history` з `historyKeymap`, `drawSelection`, `indentOnInput`, `bracketMatching`, `syntaxHighlighting(defaultHighlightStyle)`, `go()`, `lintGutter` разом із `setDiagnostics` (діагностики від бекенду, без `linter`), `defaultKeymap`, `indentWithTab`, власний `keymap`;
+  - дозволено: `lineNumbers`, `history` з `historyKeymap`, `drawSelection`, `indentOnInput`, `bracketMatching`, `syntaxHighlighting(defaultHighlightStyle)`, `go()`, `lintGutter` разом із `setDiagnostics` (діагностики від бекенду, без `linter`), `defaultKeymap`, `indentWithTab`, власний `keymap`; для відступів Go також `indentUnit` (таб) і `EditorState.tabSize`;
   - **не використовуються:** `basicSetup` (він тягне `autocompletion` і `closeBrackets`), `autocompletion` і `completionKeymap`, `closeBrackets` і `closeBracketsKeymap`, сніпети, будь-які LSP-клієнти.
 - Для `contenteditable` вимикаються `spellcheck`, `autocorrect` і `autocapitalize`.
-- Хоткеї `Ctrl+S`, `Alt+H`, `Alt+D` і `Alt+N` перехоплюються з `preventDefault`.
+- Хоткеї `Ctrl+S`, `Alt+H`, `Alt+D` і `Alt+N` перехоплюються з `preventDefault`. Порівнюються фізичні клавіші (`KeyboardEvent.code`), тож розкладка клавіатури не впливає. Здача — кнопкою з підтвердженням другим кліком.
 - Таймер рахується від `started_at`, який повертає сервер.
 - На старті UI викликає `GET /api/session/current`. Якщо відповідь 204, наступну картку бере `POST /api/session/next`. Завершену спробу (`finished: true`) UI показує з оцінкою й доступним `Alt+D` і бере наступну картку лише за `Alt+N`.
 

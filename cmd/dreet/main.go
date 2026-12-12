@@ -21,6 +21,7 @@ import (
 	"dreet-dojo/internal/sandbox"
 	"dreet-dojo/internal/session"
 	"dreet-dojo/internal/srs"
+	"dreet-dojo/internal/web"
 )
 
 func main() {
@@ -127,7 +128,14 @@ func serve(ctx context.Context, opts serveOptions) (err error) {
 	}
 	defer func() { err = errors.Join(err, svc.Close()) }()
 
-	srv := &http.Server{Addr: opts.addr, Handler: api.New(svc, runners.Langs()), ReadHeaderTimeout: 5 * time.Second}
+	ui, err := web.Handler()
+	if err != nil {
+		return err
+	}
+	mux := http.NewServeMux()
+	mux.Handle("/api/", api.New(svc, runners.Langs()))
+	mux.Handle("/", ui)
+	srv := &http.Server{Addr: opts.addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
 	slog.Info("listening", "addr", opts.addr, "mock", opts.mock)
