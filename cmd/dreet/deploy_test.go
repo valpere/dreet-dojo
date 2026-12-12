@@ -10,6 +10,8 @@ import (
 )
 
 type service struct {
+	Build       string   `yaml:"build"`
+	Image       string   `yaml:"image"`
 	Ports       []string `yaml:"ports"`
 	User        string   `yaml:"user"`
 	ReadOnly    bool     `yaml:"read_only"`
@@ -24,16 +26,11 @@ type service struct {
 
 // REQ-NFR-03 and docs/architecture.md §5: the hardening must not erode.
 func TestComposeHardening(t *testing.T) {
-	raw, err := os.ReadFile("../../docker-compose.yml")
-	if err != nil {
-		t.Fatal(err)
-	}
 	var file struct {
 		Services map[string]service `yaml:"services"`
+		Volumes  map[string]any     `yaml:"volumes"`
 	}
-	if err := yaml.Unmarshal(raw, &file); err != nil {
-		t.Fatal(err)
-	}
+	decodeStrict(t, "../../docker-compose.yml", &file)
 	s := file.Services["dreet"]
 	if !slices.Equal(s.Ports, []string{"127.0.0.1:8787:8787"}) || s.User != "10001" || !s.ReadOnly ||
 		!slices.Equal(s.CapDrop, []string{"ALL"}) || !slices.Contains(s.SecurityOpt, "no-new-privileges:true") ||
@@ -52,14 +49,45 @@ func TestComposeHardening(t *testing.T) {
 	}
 }
 
+// decodeStrict rejects keys the target does not name, so privileged, cap_add,
+// network_mode and the like cannot appear unnoticed.
+func decodeStrict(t *testing.T, path string, v any) {
+	t.Helper()
+	f, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	dec := yaml.NewDecoder(f)
+	dec.KnownFields(true)
+	if err := dec.Decode(v); err != nil {
+		t.Fatalf("%s: %v", path, err)
+	}
+}
+
+// The mock override may change the command and nothing else.
+func TestMockOverrideOnlyChangesCommand(t *testing.T) {
+	var file struct {
+		Services map[string]struct {
+			Command []string `yaml:"command"`
+		} `yaml:"services"`
+	}
+	decodeStrict(t, "../../docker-compose.mock.yml", &file)
+	if !slices.Contains(file.Services["dreet"].Command, "--mock") {
+		t.Errorf("command: %v", file.Services["dreet"].Command)
+	}
+}
+
+// REQ-CON-02: every stage is Debian based; node only builds the frontend.
 func TestImageIsDebian(t *testing.T) {
 	raw, err := os.ReadFile("../../Dockerfile")
 	if err != nil {
 		t.Fatal(err)
 	}
+	allowed := []string{"node:22-slim", "golang:1.26-bookworm"}
 	for line := range strings.Lines(string(raw)) {
-		if strings.HasPrefix(line, "FROM golang:") && (strings.Contains(line, "alpine") || !strings.HasPrefix(line, "FROM golang:1.26-bookworm")) {
-			t.Errorf("REQ-CON-02: %s", line)
+		if f := strings.Fields(line); len(f) > 1 && f[0] == "FROM" && !slices.Contains(allowed, f[1]) {
+			t.Errorf("base image not allowed: %s", f[1])
 		}
 	}
 }
