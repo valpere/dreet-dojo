@@ -20,7 +20,8 @@ Markup rule: a bracketed `[REQ-…]` tag defines a requirement and needs a `-> [
 tag. Anywhere else, refer to a requirement without brackets (REQ-FR-07). tumanomir counts every bracketed tag as a
 new definition.
 
-Status: docs only, no code yet.
+Status: Go skeleton (`deck`, `session`, `api`, `mock`, CLI) and one card. `runner`, `srs`, `sandbox` are stubs, so
+only `serve --mock` runs and `validate` exits 2. No frontend or Docker yet.
 
 ## What it is
 
@@ -100,8 +101,8 @@ Keep business logic out of `api`, because a stdio JSON-RPC transport is planned 
 
 ## Verification (before reporting done)
 
-`make check` is the pre-merge gate (also what `/fix-review` runs). Today it runs `tumanomir check docs/`; add
-the Go and frontend checks below to it as code lands. Planned commands:
+`make check` is the pre-merge gate (also what `/fix-review` runs): `tumanomir check docs/`, `gofmt`, `go vet` and
+`go test -race` on `./cmd` and `./internal`. Add frontend checks as that code lands. Commands:
 
 ```bash
 make check                                         # pre-merge gate
