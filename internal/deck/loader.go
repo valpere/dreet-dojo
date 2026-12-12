@@ -55,27 +55,25 @@ func (l *FSLoader) LoadAll(rootDir string) ([]Card, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrRootUnreadable, err)
 	}
-	dirs, err := cardDirs(root)
+	dirs, errs, err := cardDirs(root)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrRootUnreadable, err)
 	}
 
-	var errs []error
 	index := map[string]Card{}
-	dup := map[string]bool{}
+	firstDir := map[string]string{}
 	for _, dir := range dirs {
 		c, err := loadCard(dir)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", dir, err))
 			continue
 		}
-		if first, ok := index[c.ID]; ok || dup[c.ID] {
-			errs = append(errs, fmt.Errorf("%s: duplicate id %q (also %s)", dir, c.ID, first.DirPath))
-			dup[c.ID] = true
+		if first, ok := firstDir[c.ID]; ok {
+			errs = append(errs, fmt.Errorf("%s: duplicate id %q (also %s)", dir, c.ID, first))
 			delete(index, c.ID)
 			continue
 		}
-		index[c.ID] = c
+		index[c.ID], firstDir[c.ID] = c, dir
 	}
 	errs = append(errs, pruneBrokenChains(index)...)
 
@@ -99,29 +97,30 @@ func (l *FSLoader) LoadAll(rootDir string) ([]Card, error) {
 	return cards, errors.Join(errs...)
 }
 
-// cardDirs lists <root>/<deck>/<card> directories that hold a meta.yaml.
-func cardDirs(root string) ([]string, error) {
+// cardDirs lists <root>/<deck>/<card> directories that hold a meta.yaml. A deck
+// that cannot be read is reported in skipped; only the root itself is fatal.
+func cardDirs(root string) (dirs []string, skipped []error, err error) {
 	decks, err := os.ReadDir(root)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	var out []string
 	for _, d := range decks {
 		if !d.IsDir() {
 			continue
 		}
 		cards, err := os.ReadDir(filepath.Join(root, d.Name()))
 		if err != nil {
-			return nil, err
+			skipped = append(skipped, fmt.Errorf("deck %s: %w", d.Name(), err))
+			continue
 		}
 		for _, c := range cards {
 			dir := filepath.Join(root, d.Name(), c.Name())
 			if _, err := os.Stat(filepath.Join(dir, "meta.yaml")); c.IsDir() && err == nil {
-				out = append(out, dir)
+				dirs = append(dirs, dir)
 			}
 		}
 	}
-	return out, nil
+	return dirs, skipped, nil
 }
 
 // pruneBrokenChains removes cards whose prereq chain is missing or cyclic.

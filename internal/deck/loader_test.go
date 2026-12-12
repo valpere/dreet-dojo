@@ -121,3 +121,40 @@ func TestLoadAllUnreadableRootKeepsIndex(t *testing.T) {
 		t.Fatal("index was dropped")
 	}
 }
+
+func TestLoadAllUnreadableDeckSkipsOnlyThatDeck(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root ignores directory permissions")
+	}
+	root := t.TempDir()
+	writeCard(t, root, "a", meta("a", ""), nil)
+	locked := filepath.Join(root, "locked")
+	if err := os.Mkdir(locked, 0o000); err != nil {
+		t.Fatal(err)
+	}
+	cards, err := NewLoader().LoadAll(root)
+	if len(cards) != 1 || err == nil || errors.Is(err, ErrRootUnreadable) {
+		t.Fatalf("cards=%d err=%v", len(cards), err)
+	}
+}
+
+func TestLoadAllDropsWholeBrokenChain(t *testing.T) {
+	root := t.TempDir()
+	writeCard(t, root, "a", meta("a", "prereq: b\n"), nil)
+	writeCard(t, root, "b", meta("b", "prereq: c\n"), nil)
+	writeCard(t, root, "c", meta("c", "prereq: nope\n"), nil)
+	if cards, _ := NewLoader().LoadAll(root); len(cards) != 0 {
+		t.Fatalf("cards=%+v", cards)
+	}
+}
+
+func TestLoadAllNamesFirstDirOfEveryDuplicate(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{"one", "two", "three"} {
+		writeCard(t, root, dir, meta("dup", ""), nil)
+	}
+	_, err := NewLoader().LoadAll(root)
+	if err == nil || strings.Contains(err.Error(), "(also )") {
+		t.Fatalf("err=%v", err)
+	}
+}
