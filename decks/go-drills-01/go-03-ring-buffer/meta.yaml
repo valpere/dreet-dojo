@@ -1,0 +1,10 @@
+id: go-03
+lang: go
+title: "Кільцевий буфер фіксованого розміру"
+format: spec
+order: 3
+target_sec: 360
+tags: [slices, data-structures]
+hints:
+  - "Достатньо head і count: хвіст — це (head+count) % len(buf)"
+  - "Для місткості 0 перевірте заповненість до ділення по модулю"

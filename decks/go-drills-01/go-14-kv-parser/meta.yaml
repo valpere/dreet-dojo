@@ -1,0 +1,10 @@
+id: go-14
+lang: go
+title: "Потоковий парсер key=value"
+format: cloze
+order: 14
+target_sec: 240
+tags: [io, strings, errors]
+hints:
+  - "strings.Cut ділить за першим '=' і каже, чи він був"
+  - "Після циклу перевірте scanner.Err()"

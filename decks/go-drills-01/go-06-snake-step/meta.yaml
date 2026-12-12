@@ -1,0 +1,11 @@
+id: go-06
+lang: go
+title: "Змійка (2/3): один крок і зіткнення"
+format: progressive
+prereq: go-05
+order: 6
+target_sec: 600
+tags: [state, maps, queue]
+hints:
+  - "Спершу звільніть хвіст (якщо не їсте), потім перевіряйте зіткнення"
+  - "Нова голова: append([]Point{next}, g.Body...)"

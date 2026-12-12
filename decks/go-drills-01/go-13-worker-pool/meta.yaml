@@ -1,0 +1,10 @@
+id: go-13
+lang: go
+title: "Bounded Worker Pool із cancel"
+format: spec
+order: 13
+target_sec: 600
+tags: [concurrency, context, sync]
+hints:
+  - "context.WithCancelCause: перший cancel(err) перемагає, context.Cause його поверне"
+  - "Воркер перевіряє ctx.Err() перед кожною новою задачею; наприкінці wg.Wait()"

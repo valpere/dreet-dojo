@@ -1,0 +1,10 @@
+id: go-11
+lang: go
+title: "Гонка в кеші й витік горутини"
+format: bugfix
+order: 11
+target_sec: 300
+tags: [concurrency, race, channels]
+hints:
+  - "Захистіть map через sync.RWMutex"
+  - "Горутина вічно блокується на небуферизованому каналі, коли читач уже пішов"

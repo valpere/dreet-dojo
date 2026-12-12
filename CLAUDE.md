@@ -20,7 +20,7 @@ Markup rule: a bracketed `[REQ-…]` tag defines a requirement and needs a `-> [
 tag. Anywhere else, refer to a requirement without brackets (REQ-FR-07). tumanomir counts every bracketed tag as a
 new definition.
 
-Status: Go skeleton (`deck`, `session`, `api`, `mock`, CLI), the web UI and one card. `runner`, `srs`, `sandbox` are stubs, so
+Status: Go skeleton (`deck`, `session`, `api`, `mock`, CLI), the web UI and the 15-card starter deck. `runner`, `srs`, `sandbox` are stubs, so
 only `serve --mock` runs and `validate` exits 2. Docker image and compose work
 with the mock override only.
 

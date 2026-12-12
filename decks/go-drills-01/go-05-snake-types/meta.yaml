@@ -1,0 +1,10 @@
+id: go-05
+lang: go
+title: "Змійка (1/3): контракти й типи"
+format: skeleton
+order: 5
+target_sec: 240
+tags: [types, state]
+hints:
+  - "type Dir uint8 і const-блок з iota: Up, Down, Left, Right"
+  - "map[Point]struct{}{start: {}} — множина з одним елементом"
