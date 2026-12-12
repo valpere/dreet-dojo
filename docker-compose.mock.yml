@@ -1,0 +1,5 @@
+# Until runner, srs and sandbox are written only the fakes can serve:
+# docker compose -f docker-compose.yml -f docker-compose.mock.yml up -d --build
+services:
+  dreet:
+    command: ["serve", "--addr", "0.0.0.0:8787", "--mock"]

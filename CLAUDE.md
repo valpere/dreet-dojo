@@ -21,7 +21,8 @@ tag. Anywhere else, refer to a requirement without brackets (REQ-FR-07). tumanom
 new definition.
 
 Status: Go skeleton (`deck`, `session`, `api`, `mock`, CLI), the web UI and one card. `runner`, `srs`, `sandbox` are stubs, so
-only `serve --mock` runs and `validate` exits 2. No Docker yet.
+only `serve --mock` runs and `validate` exits 2. Docker image and compose work
+with the mock override only.
 
 ## What it is
 
@@ -111,7 +112,8 @@ go test -race -run TestName ./internal/<pkg>/      # single test
 make web && go build ./cmd/dreet                  # frontend must embed cleanly
 dreet validate --decks ./decks                     # required after any deck/card change
 tumanomir check docs/                              # required after any docs/ change: K_drift must stay [ok]
-docker compose up --build                          # after Dockerfile/compose changes; check GET /api/health
+docker compose -f docker-compose.yml -f docker-compose.mock.yml up -d --build  # after Dockerfile/compose changes;
+                                                   # check GET /api/health; drop the override once runner/srs/sandbox exist
 ```
 
 Open the UI with `chromium --app=http://127.0.0.1:8787`.
