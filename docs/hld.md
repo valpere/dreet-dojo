@@ -62,6 +62,7 @@ hints:                    # 0..N, видаються по черзі
 
 **Структурні.** Їх виконує `LoadAll` під час кожного завантаження.
 0. Розкладка рівно `<decks>/<deck_id>/<картка>/`: директорія картки — це директорія з `meta.yaml` на другому рівні. Інша вкладеність не підтримується.
+
 1. Обов'язкові файли на місці: `meta.yaml`, `prompt.md`, `go.mod`, `<entry_file>`, щонайменше один `*_test.go`, `solution.go`.
 2. `id`, `lang`, `title`, `format` і `target_sec` задані. `format` належить до переліку, а `target_sec > 0`.
 3. `id` унікальні в межах усіх колод.
@@ -71,6 +72,7 @@ hints:                    # 0..N, видаються по черзі
 7. `go.mod` містить лише `module kata` і директиву `go 1.26` (або новішу). `require`, `replace` і `toolchain` заборонені: вправи MVP спираються лише на stdlib (REQ-CON-04).
 
 **Поведінкові.** Тільки `dreet validate`. Кожна перевірка йде в окремій тимчасовій директорії поза `/work`.
+
 1. Стаб, тобто `<entry_file>` разом із тестами, не проходить. Статус має бути `test_fail` або `compile_error`.
 2. Еталон, тобто `solution.go`, скопійований як `entry_file`, разом із тестами дає статус `pass`. Гонок і попереджень при цьому немає.
 
@@ -84,36 +86,36 @@ hints:                    # 0..N, видаються по черзі
 type Format string
 
 const (
-	FormatCloze       Format = "cloze"
-	FormatSpec        Format = "spec"
-	FormatProgressive Format = "progressive"
-	FormatBugfix      Format = "bugfix"
-	FormatSkeleton    Format = "skeleton"
+ FormatCloze       Format = "cloze"
+ FormatSpec        Format = "spec"
+ FormatProgressive Format = "progressive"
+ FormatBugfix      Format = "bugfix"
+ FormatSkeleton    Format = "skeleton"
 )
 
 type Card struct {
-	ID        string
-	DeckID    string
-	Lang      string
-	Title     string
-	Format    Format
-	PrereqID  string // "" якщо немає
-	SortOrder int
-	Tags      []string
-	TargetSec int
-	Hints     []string
-	DirPath   string // шлях у /app/decks (read-only)
-	EntryFile string // за замовчуванням "kata.go"
-	PromptMD  string
-	StubCode  string
-	Solution  string // тримається лише в пам'яті; ніколи не пишеться в /work
+ ID        string
+ DeckID    string
+ Lang      string
+ Title     string
+ Format    Format
+ PrereqID  string // "" якщо немає
+ SortOrder int
+ Tags      []string
+ TargetSec int
+ Hints     []string
+ DirPath   string // шлях у /app/decks (read-only)
+ EntryFile string // за замовчуванням "kata.go"
+ PromptMD  string
+ StubCode  string
+ Solution  string // тримається лише в пам'яті; ніколи не пишеться в /work
 }
 
 type Loader interface {
-	// LoadAll перечитує каталог і атомарно замінює індекс у пам'яті.
-	// Повертає валідні картки; помилки окремих карток — через errors.Join.
-	LoadAll(rootDir string) ([]Card, error)
-	Get(cardID string) (Card, bool)
+ // LoadAll перечитує каталог і атомарно замінює індекс у пам'яті.
+ // Повертає валідні картки; помилки окремих карток — через errors.Join.
+ LoadAll(rootDir string) ([]Card, error)
+ Get(cardID string) (Card, bool)
 }
 ```
 
@@ -125,25 +127,26 @@ type Loader interface {
 
 ```go
 type Workspace struct {
-	SessionID string // 128 біт з crypto/rand, hex
-	CardID    string
-	Dir       string // /work/<session_id>
-	EntryFile string // kata.go
+ SessionID string // 128 біт з crypto/rand, hex
+ CardID    string
+ Dir       string // /work/<session_id>
+ EntryFile string // kata.go
 }
 
 type Manager interface {
-	// Prepare копіює go.mod, EntryFile і *_test.go (без solution.go) у /work/<session_id>.
-	// Тестові файли отримують права 0444.
-	Prepare(card deck.Card) (Workspace, error)
-	// WriteCode атомарно (temp-файл у тій самій директорії + rename) перезаписує лише EntryFile.
-	WriteCode(ws Workspace, code string) error
-	ReadCode(ws Workspace) (string, error)
-	// Cleanup ідемпотентно видаляє директорію сесії.
-	Cleanup(ws Workspace) error
+ // Prepare копіює go.mod, EntryFile і *_test.go (без solution.go) у /work/<session_id>.
+ // Тестові файли отримують права 0444.
+ Prepare(card deck.Card) (Workspace, error)
+ // WriteCode атомарно (temp-файл у тій самій директорії + rename) перезаписує лише EntryFile.
+ WriteCode(ws Workspace, code string) error
+ ReadCode(ws Workspace) (string, error)
+ // Cleanup ідемпотентно видаляє директорію сесії.
+ Cleanup(ws Workspace) error
 }
 ```
 
 Інваріанти:
+
 - `solution.go` ніколи не копіюється в `Dir` (ADR-8).
 - Шлях запису обчислюється як `filepath.Join(ws.Dir, ws.EntryFile)`. Перед записом перевіряється, що результат лежить усередині `ws.Dir`.
 - Під час старту `serve` вміст `/work` очищається від залишків попередніх запусків.
@@ -154,41 +157,42 @@ type Manager interface {
 type Status string
 
 const (
-	StatusPass         Status = "pass"
-	StatusCompileError Status = "compile_error"
-	StatusTestFail     Status = "test_fail"
-	StatusTimeout      Status = "timeout"
+ StatusPass         Status = "pass"
+ StatusCompileError Status = "compile_error"
+ StatusTestFail     Status = "test_fail"
+ StatusTimeout      Status = "timeout"
 )
 
 type Diagnostic struct {
-	File     string // відносно workDir, напр. "kata.go": префікс workDir і "./" відрізаються
-	Line     int    // 1-based
-	Col      int    // 1-based; 0 якщо невідомо
-	Severity string // "error" | "warning"
-	Message  string
+ File     string // відносно workDir, напр. "kata.go": префікс workDir і "./" відрізаються
+ Line     int    // 1-based
+ Col      int    // 1-based; 0 якщо невідомо
+ Severity string // "error" | "warning"
+ Message  string
 }
 
 type Result struct {
-	Status      Status
-	Duration    time.Duration // у DTO віддається як duration_ms (int64)
-	Diagnostics []Diagnostic
-	RawOutput   string // конкатенація полів Output подій go test -json; понад 64 КБ лишається хвіст
+ Status      Status
+ Duration    time.Duration // у DTO віддається як duration_ms (int64)
+ Diagnostics []Diagnostic
+ RawOutput   string // конкатенація полів Output подій go test -json; понад 64 КБ лишається хвіст
 }
 
 type Runner interface {
-	Lang() string
-	// Check повертає error лише для інфраструктурних збоїв (немає тулчейна, не вдалося стартувати).
-	// Помилки коду користувача — це Result зі статусом, а не error.
-	Check(ctx context.Context, workDir string) (Result, error)
+ Lang() string
+ // Check повертає error лише для інфраструктурних збоїв (немає тулчейна, не вдалося стартувати).
+ // Помилки коду користувача — це Result зі статусом, а не error.
+ Check(ctx context.Context, workDir string) (Result, error)
 }
 
 type Registry interface {
-	Get(lang string) (Runner, bool)
-	Langs() []string
+ Get(lang string) (Runner, bool)
+ Langs() []string
 }
 ```
 
 **GoRunner**
+
 - Запускає `go test -race -json -count=1 -timeout=5s ./...` у `workDir`.
 - Процес отримує окрему групу (`SysProcAttr{Setpgid: true}`). Загальний дедлайн — 15 с: `-timeout=5s` на тести плюс запас на компіляцію з `-race`. `GoRunner` сам накладає його через `context.WithTimeout` на отриманий `ctx`, тож дедлайн діє й тоді, коли `session` від'єднав `ctx` від HTTP-запиту. Коли контекст скасовано, викликається `syscall.Kill(-pgid, SIGKILL)` і процес чекається через `Wait`. Після **кожного** `Wait` `Kill(-pgid, SIGKILL)` викликається ще раз (`ESRCH` ігнорується): якщо `go test -timeout` завершив тестовий процес сам, його нащадки інакше лишилися б жити (REQ-FR-10).
 - Оточення: успадковується від `dreet` (`os.Environ()`), поверх нього задаються лише `CGO_ENABLED=1`, `GOPROXY=off`, `GOTOOLCHAIN=local` і `GORACE=atexit_sleep_ms=0`. Без останнього race-детектор чекає 1 с перед виходом тестового процесу, і REQ-NFR-01 недосяжна. `GOCACHE=/var/cache/go-build` і `GOTMPDIR=/tmp` задає `ENV` у Dockerfile, а не код, тож `dreet validate` працює й на хості з типовим кешем Go.
@@ -254,65 +258,65 @@ var ErrNoCardsDue = errors.New("no cards due for review")
 type Grade int
 
 const (
-	GradeAgain Grade = 1
-	GradeHard  Grade = 2
-	GradeGood  Grade = 3
-	GradeEasy  Grade = 4
+ GradeAgain Grade = 1
+ GradeHard  Grade = 2
+ GradeGood  Grade = 3
+ GradeEasy  Grade = 4
 )
 
 type DeckCardMeta struct {
-	CardID    string
-	DeckID    string
-	PrereqID  string
-	SortOrder int
-	Tags      []string
+ CardID    string
+ DeckID    string
+ PrereqID  string
+ SortOrder int
+ Tags      []string
 }
 
 type AttemptInput struct {
-	CardID        string
-	StartedAt     time.Time
-	FinishedAt    time.Time
-	TargetSec     int
-	CompileErrors int
-	TestFails     int
-	HintsUsed     int
-	Passed        bool // false == giveup
+ CardID        string
+ StartedAt     time.Time
+ FinishedAt    time.Time
+ TargetSec     int
+ CompileErrors int
+ TestFails     int
+ HintsUsed     int
+ Passed        bool // false == giveup
 }
 
 type CardState struct {
-	CardID       string
-	DeckID       string
-	Reps         int
-	Lapses       int
-	IntervalDays float64
-	EaseFactor   float64
-	DueAt        time.Time // zero == нова
+ CardID       string
+ DeckID       string
+ Reps         int
+ Lapses       int
+ IntervalDays float64
+ EaseFactor   float64
+ DueAt        time.Time // zero == нова
 }
 
 type NextOptions struct {
-	Ahead     bool // Practice Ahead
-	NewPerDay int  // ліміт нових карток на добу
+ Ahead     bool // Practice Ahead
+ NewPerDay int  // ліміт нових карток на добу
 }
 
 type Stats struct {
-	DueToday         int
-	ReviewedToday    int
-	CleanCompileRate float64 // частка спроб із compile_errors == 0 за 30 днів
-	WeakTags         []TagStat
+ DueToday         int
+ ReviewedToday    int
+ CleanCompileRate float64 // частка спроб із compile_errors == 0 за 30 днів
+ WeakTags         []TagStat
 }
 
 type TagStat struct {
-	Tag      string
-	AvgGrade float64
-	Attempts int
+ Tag      string
+ AvgGrade float64
+ Attempts int
 }
 
 type Store interface {
-	SyncCards(ctx context.Context, cards []DeckCardMeta) error
-	NextDue(ctx context.Context, now time.Time, opts NextOptions) (CardState, error)
-	RecordAttempt(ctx context.Context, in AttemptInput) (CardState, Grade, error)
-	Stats(ctx context.Context, now time.Time, newPerDay int) (Stats, error)
-	Close() error
+ SyncCards(ctx context.Context, cards []DeckCardMeta) error
+ NextDue(ctx context.Context, now time.Time, opts NextOptions) (CardState, error)
+ RecordAttempt(ctx context.Context, in AttemptInput) (CardState, Grade, error)
+ Stats(ctx context.Context, now time.Time, newPerDay int) (Stats, error)
+ Close() error
 }
 
 // scheduler.go — чисті функції без БД.
@@ -341,11 +345,13 @@ func ScheduleSM2(st CardState, g Grade, now time.Time, rnd func() float64) CardS
 | 4 Easy | `reps += 1` | `reps == 0` ⇒ 4.0; `reps == 1` ⇒ 6.0; інакше `I × EF × 1.3` | `min(3.0, EF + 0.15)` |
 
 Після таблиці застосовуються ще три правила:
+
 - Якщо `I >= 4.0`, то `I ×= 0.95 + 0.1 × rnd()`.
 - `I = min(60.0, I)`. Стеля застосовується **після** jitter, тож інтервал ніколи не перевищує 60 днів.
 - `due_at = now + I × 86400`, а `last_reviewed_at = now`.
 
 **Черга (`NextDue`).** `today_start` — 00:00 UTC поточної доби, `tomorrow_start = today_start + 86400`.
+
 1. До повторення: `active = 1 AND due_at > 0 AND due_at < tomorrow_start`, порядок `ORDER BY due_at ASC, ease_factor ASC`. Строк рахується по добі, а не до секунди: картка з `due_at` сьогодні о 20:00 UTC видається вже зранку, як і рахує `DueToday`.
 2. Нові: `active = 1 AND reps = 0 AND lapses = 0 AND due_at = 0`, причому `prereq_card_id IS NULL` або батьківська картка має хоча б одну спробу `pass` (`EXISTS (SELECT 1 FROM attempts WHERE card_id = prereq_card_id AND status = 'pass')`). `reps` для цього не годиться: це серія, яка скидається після оцінки Again, а Again можливий і при `pass`. Порядок `ORDER BY deck_id, sort_order`. Видаються, лише поки `new_today < NewPerDay`, де `new_today` — кількість різних `card_id`, у яких `MIN(attempts.finished_at) >= today_start`.
 3. Якщо нічого не знайдено, повертається `ErrNoCardsDue`. З `Ahead` замість цього видається активна картка з мінімальним `due_at >= tomorrow_start`.
@@ -353,6 +359,7 @@ func ScheduleSM2(st CardState, g Grade, now time.Time, rnd func() float64) CardS
 «Сьогодні» — це доба UTC: межа йде о 00:00 UTC. `TZ` контейнера на це не впливає, і прапорця для зміни часового поясу немає.
 
 **Статистика (`Stats`).** Вікно — спроби з `finished_at >= now − 30 × 86400`; враховуються лише активні картки.
+
 - `DueToday`: картки з п. 1 черги плюс менше з двох значень: `NewPerDay − new_today` і кількість нових карток, що проходять фільтр п. 2 разом із `prereq`. Від'ємне значення вважається 0.
 - `ReviewedToday`: кількість різних `card_id` зі спробою (`pass` або `giveup`), завершеною після `today_start`.
 - `CleanCompileRate`: частка спроб вікна з `compile_errors == 0`; 0, якщо спроб немає.
@@ -362,39 +369,40 @@ func ScheduleSM2(st CardState, g Grade, now time.Time, rnd func() float64) CardS
 
 ```go
 type Attempt struct {
-	Card             deck.Card
-	WS               sandbox.Workspace
-	StartedAt        time.Time
-	CompileErrors    int
-	TestFails        int
-	HintsUsed        int
-	Finished         bool   // pass або giveup
-	FinalStatus      string // "pass" | "giveup"
-	Grade            int    // 1..4 після завершення, 0 до нього
-	NextDays         int    // ceil(interval_days) після завершення
-	UnlockedSolution bool
+ Card             deck.Card
+ WS               sandbox.Workspace
+ StartedAt        time.Time
+ CompileErrors    int
+ TestFails        int
+ HintsUsed        int
+ Finished         bool   // pass або giveup
+ FinalStatus      string // "pass" | "giveup"
+ Grade            int    // 1..4 після завершення, 0 до нього
+ NextDays         int    // ceil(interval_days) після завершення
+ UnlockedSolution bool
 }
 
 type Service interface {
-	Current(ctx context.Context) (CardView, error)          // ErrNoAttempt
-	Next(ctx context.Context, ahead bool) (CardView, error) // srs.ErrNoCardsDue, ErrAttemptInProgress
-	Run(ctx context.Context, cardID, code string) (RunOutcome, error)
-	Hint(ctx context.Context, cardID string) (HintView, error)
-	GiveUp(ctx context.Context, cardID, code string) (GiveUpOutcome, error)
-	Diff(ctx context.Context, cardID string) (DiffView, error)
-	Stats(ctx context.Context) (srs.Stats, error)
+ Current(ctx context.Context) (CardView, error)          // ErrNoAttempt
+ Next(ctx context.Context, ahead bool) (CardView, error) // srs.ErrNoCardsDue, ErrAttemptInProgress
+ Run(ctx context.Context, cardID, code string) (RunOutcome, error)
+ Hint(ctx context.Context, cardID string) (HintView, error)
+ GiveUp(ctx context.Context, cardID, code string) (GiveUpOutcome, error)
+ Diff(ctx context.Context, cardID string) (DiffView, error)
+ Stats(ctx context.Context) (srs.Stats, error)
 }
 
 var (
-	ErrNoAttempt         = errors.New("no attempt")                               // жодної спроби немає
-	ErrNoActiveAttempt   = errors.New("no active attempt for this card")          // немає, завершена або чужий card_id
-	ErrAttemptInProgress = errors.New("current attempt is not finished")
-	ErrSolutionLocked    = errors.New("solution locked until attempt is finished")
-	ErrHintsExhausted    = errors.New("no more hints")
+ ErrNoAttempt         = errors.New("no attempt")                               // жодної спроби немає
+ ErrNoActiveAttempt   = errors.New("no active attempt for this card")          // немає, завершена або чужий card_id
+ ErrAttemptInProgress = errors.New("current attempt is not finished")
+ ErrSolutionLocked    = errors.New("solution locked until attempt is finished")
+ ErrHintsExhausted    = errors.New("no more hints")
 )
 ```
 
 Правила:
+
 - Одночасно існує одна спроба (`*Attempt` під `sync.Mutex`). `Run` серіалізується, тож паралельних прогонів на одній пісочниці не буває.
 - Час береться з ін'єктованого `clock func() time.Time`.
 - `Run`, `Hint` і `GiveUp` без спроби, на завершеній спробі або з чужим `cardID` повертають `ErrNoActiveAttempt`.
@@ -442,6 +450,7 @@ func srs.Open(path string) (srs.Store, error)          // шлях до dreet.db
 ## 4. Основні потоки
 
 ### 4.1 Старт картки — `POST /api/session/next`
+
 1. Якщо попередня спроба не завершена, одразу повертається `ErrAttemptInProgress` (409), без читання диска й БД.
 2. `deck.LoadAll`, потім `srs.SyncCards`. Синхронізація запускається на старті `serve` і в кожному `Next`.
 3. `srs.NextDue(now, {Ahead, NewPerDay})` повертає `card_id`, далі `deck.Get(card_id)`.
@@ -464,17 +473,21 @@ Web UI (Ctrl+S) ── POST {card_id, code} ──▶ api ──▶ session.Run
 ```
 
 ### 4.3 Підказка — `POST /api/attempt/hint`
+
 Якщо `HintsUsed < len(card.Hints)`, повертається `card.Hints[HintsUsed]`, а `HintsUsed` збільшується. Інакше `ErrHintsExhausted`.
 
 ### 4.4 Здача — `POST /api/attempt/giveup`
+
 `sandbox.WriteCode(ws, code)`, далі `srs.RecordAttempt(Passed: false)` дає оцінку 1. Лише після успішного запису `Finished = true`, `UnlockedSolution = true`.
 
 ### 4.5 Рев'ю еталона — `GET /api/attempt/diff`
+
 1. Якщо `UnlockedSolution` не встановлено, повертається `ErrSolutionLocked` (403).
 2. `sandbox.ReadCode(ws)`, далі `card.Solution` з пам'яті `deck`.
 3. Відповідь: `{user_code, solution_code}`. Різницю обчислює `MergeView` на клієнті; серверного diff немає.
 
 ### 4.6 Валідація — `dreet validate --decks <dir>`
+
 `deck.LoadAll` виконує структурні правила. Потім для кожної картки створюються дві тимчасові директорії, `stub` і `solution`, і для кожної викликається `Runner.Check`. Звіт друкується в stdout. Код виходу: 0, якщо все валідне, 1, якщо є невалідні картки або не знайдено жодної, 2, якщо помилка інфраструктури.
 
 ## 5. HTTP API
