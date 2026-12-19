@@ -16,6 +16,8 @@
 # Local scratch
 /tmp/
 
+.agent
+
 # Claude Code session state (session-end / session-recall) — local-only
 .claude/sessions.db*
 .claude/session-checkpoint.json
