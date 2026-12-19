@@ -1,5 +1,5 @@
 # fix-review config for dreet-dojo — deployed copy of ~/wrk/common_claude/skills/fix-review/config.yaml
-# (2026-11-22; synced with canon c3f1b91 on 2026-11-24, models as canon). Sync diff-first from canon; the only deliberate deviation is in SKILL.md (optional key, 2026-11-22).
+# (2026-11-22; synced with canon c6e0bcc on 2026-12-19, models as canon). Sync diff-first from canon; the only deliberate deviation is in SKILL.md (optional key, 2026-11-22).
 # Key: optional — `:cloud` models go through the signed-in local daemon (no OLLAMA_API_KEY needed). Gates: Makefile `check:` target (auto-detected).
 #
 #
@@ -49,7 +49,11 @@ reviewers:
     # whose own telemetry shows think:false working.
     round_1: { model: glm-5.3:cloud, think: low }
     round_2: { model: deepseek-v4.1-flash:cloud }
-    round_3: { model: kimi-k2.7-code:cloud }
+    # round_3: mimo-v2.6-flash, replaces kimi-k2.7-code (retired by Ollama 2027-01-07). Measured
+    # 2026-12-19 on one real diff x3 (ollama-general-models.md): valid JSON 3/3, caught the jq-status bug 2/3,
+    # Medium usage. kimi-k3.1-pro (4.4% Session/call), ergo and inkling-2-small (empty at the 4000 cap) rejected.
+    # Own telemetry before the swap: kimi-k2.7-code returned 0 findings in 6 of 10 PRs, often in ~1 s.
+    round_3: { model: mimo-v2.6-flash:cloud }
 
   # Tier 2 — external agent CLIs, own free-tier subscriptions/logins,
   # entirely independent of Ollama's quota. Tried in this order per round;
@@ -105,7 +109,7 @@ telemetry_enabled: true
 pricing:
   "glm-5.3:cloud":             { input: 0.00, output: 0.00 }
   "deepseek-v4.1-flash:cloud": { input: 0.00, output: 0.00 }
-  "kimi-k2.7-code:cloud":      { input: 0.00, output: 0.00 }
+  "mimo-v2.6-flash:cloud":     { input: 0.00, output: 0.00 }
   "granite4.1:8b":      { input: 0.00, output: 0.00 }
   "qwen3.8:27b":        { input: 0.00, output: 0.00 }
   "laguna-xs-2.1":      { input: 0.00, output: 0.00 }
