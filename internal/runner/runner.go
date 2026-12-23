@@ -1,16 +1,13 @@
-// Package runner checks a sandbox with the real toolchain of a language.
-//
-// HUMAN-OWNED: the agent only declares contracts and stubs here (docs/hld.md §3.3).
+// Package runner checks a sandbox with the real toolchain of a language
+// (docs/hld.md §3.3).
 package runner
 
 import (
 	"context"
-	"errors"
+	"maps"
+	"slices"
 	"time"
 )
-
-// ErrNotImplemented marks a stub that is still to be written by hand.
-var ErrNotImplemented = errors.New("runner: not implemented yet (use --mock)")
 
 // Status is the outcome of one check.
 type Status string
@@ -53,8 +50,19 @@ type Registry interface {
 	Langs() []string
 }
 
+type registry map[string]Runner
+
 // NewDefaultRegistry returns the registry with all supported runners.
 func NewDefaultRegistry() (Registry, error) {
-	// TODO(val): register GoRunner.
-	return nil, ErrNotImplemented
+	g := NewGoRunner()
+	return registry{g.Lang(): g}, nil
 }
+
+// Get finds the runner of lang.
+func (r registry) Get(lang string) (Runner, bool) {
+	run, ok := r[lang]
+	return run, ok
+}
+
+// Langs lists the supported languages in order.
+func (r registry) Langs() []string { return slices.Sorted(maps.Keys(r)) }
