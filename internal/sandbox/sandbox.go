@@ -6,11 +6,13 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 
 	"dreet-dojo/internal/deck"
 )
@@ -161,19 +163,25 @@ func (m manager) WriteCode(ws Workspace, code string) (err error) {
 
 // ReadCode returns the entry file. Anything but a regular file is refused, so
 // that a link or pipe left by exercise code is not followed.
-func (m manager) ReadCode(ws Workspace) (string, error) {
+func (m manager) ReadCode(ws Workspace) (code string, err error) {
 	path, err := m.entryPath(ws)
 	if err != nil {
 		return "", err
 	}
-	info, err := os.Lstat(path)
+	// The type is checked on the open file, so it cannot be swapped in between.
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return "", err
+	}
+	defer func() { err = errors.Join(err, f.Close()) }()
+	info, err := f.Stat()
 	if err != nil {
 		return "", err
 	}
 	if !info.Mode().IsRegular() {
 		return "", fmt.Errorf("%w: %s is not a regular file", errEntry, ws.EntryFile)
 	}
-	b, err := os.ReadFile(path)
+	b, err := io.ReadAll(f)
 	return string(b), err
 }
 

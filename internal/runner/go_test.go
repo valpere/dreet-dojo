@@ -64,6 +64,7 @@ func TestCheckStatuses(t *testing.T) {
 		{"vet", "package kata\nimport \"fmt\"\nfunc F() int { fmt.Printf(\"%d\", \"a\"); return 1 }\n", StatusCompileError, "kata.go", 3, 0, "Printf"},
 		{"race", "package kata\nfunc F() int {\n\tx, done := 0, make(chan bool)\n\tgo func() { x++; done <- true }()\n\tx++\n\t<-done\n\treturn 1\n}\n", StatusTestFail, "kata.go", 0, 0, "data race"},
 		{"panic", "package kata\nfunc F() int {\n\tvar m map[int]int\n\tm[1] = 1\n\treturn 1\n}\n", StatusTestFail, "kata.go", 4, 0, "panic"},
+		{"printed build marker", "package kata\nimport \"fmt\"\nfunc F() int { fmt.Println(\"x [build failed]\"); return 2 }\n", StatusTestFail, "kata_test.go", 7, 0, "F() = 2"},
 		{"loop", "package kata\nfunc F() int {\n\tfor {\n\t}\n}\n", StatusTimeout, "", 0, 0, ""},
 	}
 	for _, tt := range tests {

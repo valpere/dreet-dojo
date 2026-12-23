@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"syscall"
 	"testing"
 
 	"dreet-dojo/internal/deck"
@@ -111,6 +112,16 @@ func TestWriteAndReadCode(t *testing.T) {
 	}
 	if _, err := m.ReadCode(ws); err == nil {
 		t.Fatal("read followed a symlink")
+	}
+	// A pipe must be refused without blocking.
+	if err := os.Remove(entry); err != nil {
+		t.Fatal(err)
+	}
+	if err := syscall.Mkfifo(entry, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.ReadCode(ws); err == nil {
+		t.Fatal("read accepted a pipe")
 	}
 	if err := m.WriteCode(ws, "new"); err != nil {
 		t.Fatal(err)

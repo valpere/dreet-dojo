@@ -21,6 +21,7 @@ try {
     await sleep(100);
     try { port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch {}
   }
+  if (!port) throw new Error("chromium did not open a debugging port");
   const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   ws = new WebSocket(pages.find((p) => p.type === "page").webSocketDebuggerUrl);
   await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
@@ -57,7 +58,10 @@ try {
   const type = async (text) => {
     for (const ch of text) {
       if (ch === "\n") await key("Enter", 13);
-      else await send("Input.dispatchKeyEvent", { type: "keyDown", text: ch, key: ch });
+      else {
+        await send("Input.dispatchKeyEvent", { type: "keyDown", text: ch, key: ch });
+        await send("Input.dispatchKeyEvent", { type: "keyUp", key: ch });
+      }
     }
   };
   // modifiers: 1 Alt, 2 Ctrl.

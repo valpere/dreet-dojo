@@ -138,7 +138,9 @@ func (c *collector) output(line string, build bool) {
 		c.panicked, c.panicMessage = true, line
 	case strings.HasPrefix(line, "WARNING: DATA RACE"):
 		c.raced = true
-	case strings.HasSuffix(line, "[build failed]") || strings.HasSuffix(line, "[setup failed]"):
+	// Only the summary line of go test, not any output ending the same way.
+	case strings.HasPrefix(line, "FAIL\t") &&
+		(strings.HasSuffix(line, "[build failed]") || strings.HasSuffix(line, "[setup failed]")):
 		c.buildFailed = true
 	}
 
