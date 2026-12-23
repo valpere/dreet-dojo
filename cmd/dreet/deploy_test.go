@@ -65,19 +65,6 @@ func decodeStrict(t *testing.T, path string, v any) {
 	}
 }
 
-// The mock override may change the command and nothing else.
-func TestMockOverrideOnlyChangesCommand(t *testing.T) {
-	var file struct {
-		Services map[string]struct {
-			Command []string `yaml:"command"`
-		} `yaml:"services"`
-	}
-	decodeStrict(t, "../../docker-compose.mock.yml", &file)
-	if !slices.Contains(file.Services["dreet"].Command, "--mock") {
-		t.Errorf("command: %v", file.Services["dreet"].Command)
-	}
-}
-
 // REQ-CON-02: every stage is Debian based; node only builds the frontend.
 func TestImageIsDebian(t *testing.T) {
 	raw, err := os.ReadFile("../../Dockerfile")

@@ -1,6 +1,4 @@
-// Package srs stores attempts and schedules reviews.
-//
-// HUMAN-OWNED: the agent only declares contracts and stubs here (docs/hld.md §3.4).
+// Package srs stores attempts and schedules reviews (docs/hld.md §3.4).
 package srs
 
 import (
@@ -9,11 +7,8 @@ import (
 	"time"
 )
 
-// Errors returned by the store.
-var (
-	ErrNoCardsDue     = errors.New("no cards due for review")
-	ErrNotImplemented = errors.New("srs: not implemented yet (use --mock)")
-)
+// ErrNoCardsDue means that the queue is empty.
+var ErrNoCardsDue = errors.New("no cards due for review")
 
 // Grade is the computed quality of an attempt.
 type Grade int
@@ -86,10 +81,4 @@ type Store interface {
 	RecordAttempt(ctx context.Context, in AttemptInput) (CardState, Grade, error)
 	Stats(ctx context.Context, now time.Time, newPerDay int) (Stats, error)
 	Close() error
-}
-
-// Open opens or creates the database at path.
-func Open(path string) (Store, error) {
-	// TODO(val): implement.
-	return nil, ErrNotImplemented
 }

@@ -20,9 +20,7 @@ Markup rule: a bracketed `[REQ-…]` tag defines a requirement and needs a `-> [
 tag. Anywhere else, refer to a requirement without brackets (REQ-FR-07). tumanomir counts every bracketed tag as a
 new definition.
 
-Status: Go skeleton (`deck`, `session`, `api`, `mock`, CLI), the web UI and the 15-card starter deck. `runner`, `srs`, `sandbox` are stubs, so
-only `serve --mock` runs and `validate` exits 2. Docker image and compose work
-with the mock override only.
+Status: all packages are implemented; `docker compose up -d --build` serves the trainer without `--mock`.
 
 ## What it is
 
@@ -42,20 +40,14 @@ Naming:
 | Database | `/data/dreet.db` |
 | Starter deck | `decks/go-drills-01/` |
 
-## Ownership boundary (STRICT)
+## Ownership
 
-The whole point of the project is that Val writes the core logic by hand.
+The project began with `internal/runner/`, `internal/srs/` and `internal/sandbox/` reserved for Val to write by
+hand. On 2026-12-23 Val delegated them too ("finish everything, I join at the tasks"), so the agent now maintains
+the whole codebase. Val's hands-on part is solving the drills.
 
-- **HUMAN-OWNED:** `internal/runner/`, `internal/srs/`, `internal/sandbox/`.
-  - Allowed for the agent: package stubs, exported interfaces and types, test harnesses, and
-    reviewing Val's code when asked.
-  - Never fill in TODO bodies there on your own initiative.
-  - If a human-owned contract blocks you, propose the change in `docs/hld.md` §3 and wait for
-    approval.
-- **AGENT-OWNED:** `cmd/dreet/`, `internal/{api,deck,session,web,mock}/`, `web/`, `decks/`,
-  `Dockerfile`, `docker-compose.yml`, `Makefile`.
-- `--mock` wires the fakes from `internal/mock` in place of the three human-owned packages. This lets
-  you check the API and the Docker image end to end before the real implementations exist.
+- Do not show card solutions (`decks/**/solution.go`) in replies: Val has not solved those cards yet.
+- `--mock` wires the fakes from `internal/mock` in place of `runner`, `srs` and `sandbox` to check API and UI alone.
 
 ## Architecture in one paragraph
 
@@ -112,8 +104,8 @@ go test -race -run TestName ./internal/<pkg>/      # single test
 make web && go build ./cmd/dreet                  # frontend must embed cleanly
 dreet validate --decks ./decks                     # required after any deck/card change
 tumanomir check docs/                              # required after any docs/ change: K_drift must stay [ok]
-docker compose -f docker-compose.yml -f docker-compose.mock.yml up -d --build  # after Dockerfile/compose changes;
-                                                   # check GET /api/health; drop the override once runner/srs/sandbox exist
+docker compose up -d --build                       # after Dockerfile/compose changes; check GET /api/health
+minions/cdp-run.mjs <url> <scenario.mjs>           # UI check in a throwaway headless chromium
 ```
 
 Open the UI with `chromium --app=http://127.0.0.1:8787`.
