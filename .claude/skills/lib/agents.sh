@@ -5,7 +5,7 @@
 #   source .claude/skills/lib/agents.sh
 #
 #   OUT=$(run_external_agent "cursor-agent" "auto" "$PROMPT_FILE")
-#   try_external_agents 1 "$PROMPT_FILE" "$CONFIG"   # cascades the ordered
+#   try_external_agents 1 "$PROMPT_FILE" "$CONFIG" "$RUN_DIR"   # cascades the ordered
 #                                                     # reviewers.external_agents
 #                                                     # list from config.yaml
 #
@@ -65,10 +65,25 @@ agent_omp() {
 agent_codex() {
   local model="$1" prompt_file="$2"
   # Plain-text output with a banner + echoed prompt around the answer;
-  # take the last line that looks like a JSON array (codex prints the
-  # final answer twice — once inline, once in a closing summary).
+  # take the last JSON array that starts a line, one-line or multi-line
+  # (codex prints the final answer twice — once inline, once in a closing
+  # summary).
   codex exec --sandbox read-only ${model:+-m "$model"} - < "$prompt_file" 2>/dev/null \
-    | awk '/^\[/' | tail -1
+    | last_json_array
+}
+
+# Prints (compact) the last complete JSON array on stdin that begins at
+# column 0; nothing if there is none.
+last_json_array() {
+  local text start out
+  text=$(cat)
+  for start in $(grep -n '^\[' <<<"$text" | cut -d: -f1 | tac); do
+    out=$(tail -n "+$start" <<<"$text" | jq -cn 'input | select(type == "array")' 2>/dev/null)
+    if [ -n "$out" ]; then
+      printf '%s\n' "$out"
+      return 0
+    fi
+  done
 }
 
 agent_opencode() {

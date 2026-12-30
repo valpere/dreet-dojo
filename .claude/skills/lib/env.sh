@@ -21,11 +21,12 @@ load_env_key() {
 
   _lvk_extract() {
     local k="$1" f="$2"
-    grep "^${k}=" "$f" 2>/dev/null \
+    # Optional `export ` prefix; quotes are stripped only as a matching pair.
+    grep -E "^[[:space:]]*(export[[:space:]]+)?${k}=" "$f" 2>/dev/null \
       | head -1 \
       | cut -d= -f2- \
-      | sed 's/^["'"'"']//;s/["'"'"']$//' \
-      | sed 's/[[:space:]]*$//'
+      | sed 's/[[:space:]]*$//' \
+      | sed "s/^\"\(.*\)\"$/\1/;t;s/^'\(.*\)'$/\1/"
   }
 
   local value=""
