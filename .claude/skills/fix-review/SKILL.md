@@ -519,7 +519,7 @@ fi
 
 > **Note on `&` + `wait`**: each background job runs in a subshell, so any
 > exported variables from `source` calls remain visible. The functions
-> defined above must be exported too — do `export -f run_round chat_payload chat_payload_system chat_payload_system_no_think chat_payload_system_think chat_content rest_post rest_post_ollama ollama_error ollama_payload ollama_payload_system ollama_payload_system_no_think ollama_payload_system_think ollama_content run_external_agent try_external_agents agent_cursor_agent agent_omp agent_codex agent_opencode agent_kilo` once before the parallel block, or inline the body of `run_round` in `bash -c '...' &` calls.
+> defined above must be exported too — do `export -f run_round chat_payload chat_payload_system chat_payload_system_no_think chat_payload_system_think chat_content rest_post rest_post_ollama ollama_error ollama_payload ollama_payload_system ollama_payload_system_no_think ollama_payload_system_think ollama_content run_external_agent try_external_agents agent_cursor_agent agent_agy agent_omp agent_codex last_json_array agent_opencode agent_kilo agent_kiro_cli` once before the parallel block, or inline the body of `run_round` in `bash -c '...' &` calls.
 >
 > **Failover chain**: `run_round()` cascades Ollama cloud (primary) → external
 > agent CLIs (`reviewers.external_agents`, tier 2, tried in config order via
