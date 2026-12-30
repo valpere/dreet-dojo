@@ -29,7 +29,7 @@ script="$run_dir/rounds.sh"
   echo 'FIXREVIEW_TPL'
   echo ')'
   # Bash substitution instead of the skill's sed: the diff contains | and & that break sed replacement.
-  echo 'DIFF=$(gh pr diff "$PR_NUMBER"); PROMPT=${PROMPT_TEMPLATE/\{PROJECT_CONTEXT\}/$PROJECT_CONTEXT}; PROMPT=${PROMPT/\{DIFF\}/$DIFF}'
+  echo 'DIFF=$(gh pr diff "$PR_NUMBER"); PROMPT=${PROMPT_TEMPLATE/\{PROJECT_CONTEXT\}/"$PROJECT_CONTEXT"}; PROMPT=${PROMPT/\{DIFF\}/"$DIFF"}'
   echo "RUN_DIR=$run_dir; START_MS=\$((\$(date +%s%N)/1000000))"
   need run_round "$(awk '/^REVIEW_SYSTEM_MSG=/ {p=1} p && /^run_round 1 / {exit} p' "$F")"
   echo 'run_round 1 "${ACTIVE_MODELS[0]}"; run_round 2 "${ACTIVE_MODELS[1]}"; run_round 3 "${ACTIVE_MODELS[2]}"'
