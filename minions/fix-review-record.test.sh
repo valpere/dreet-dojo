@@ -15,3 +15,8 @@ want='[[7,1,"model-1",0,true,100,null,null,null],[7,2,"model-2",2,true,200,null,
 ! TELEMETRY="$dir/t.jsonl" "$(dirname "$0")/fix-review-record.sh" 7 "$dir/missing" 0 0 0 0 2>/dev/null || { echo "FAIL: missing run dir accepted"; exit 1; }
 [[ $(wc -l <"$dir/t.jsonl") == 4 ]] || { echo "FAIL: rows written for a bad run"; exit 1; }
 echo ok
+for bad in 'x 0 0 0 0' '7 one 0 0 0'; do
+  read -r pr c e d a <<<"$bad"
+  ! out=$(TELEMETRY="$dir/t.jsonl" "$(dirname "$0")/fix-review-record.sh" "$pr" "$dir" "$c" "$e" "$d" "$a" 2>&1) && [[ $out == *"not a number"* ]] || { echo "FAIL: $bad: $out"; exit 1; }
+done
+echo ok-args

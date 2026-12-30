@@ -4,6 +4,9 @@
 set -euo pipefail
 [[ $# -ge 6 ]] || { sed -n '2,3p' "$0" >&2; exit 2; }
 pr=$1 run=$2 confirmed=$3 escalated=$4 dismissed=$5 added=$6 comment=${7:-}
+for v in "$pr" "$confirmed" "$escalated" "$dismissed" "$added"; do
+  [[ $v =~ ^[0-9]+$ ]] || { echo "fix-review-record: not a number: $v" >&2; exit 2; }
+done
 file=${TELEMETRY:-$(dirname "$0")/../.claude/skills/fix-review/telemetry.jsonl}
 ts=$(date -u +%FT%TZ)
 rows='' wall=0
